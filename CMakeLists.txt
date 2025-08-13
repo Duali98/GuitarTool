@@ -24,6 +24,8 @@ set(SRC
 	src/Main.cpp
 	src/App.h
 	src/App.cpp
+	src/LookAndFeelDark.h
+	src/LookAndFeelDark.cpp
 	src/MainComponent.h
 	src/MainComponent.cpp
 	src/FretboardComponent.h

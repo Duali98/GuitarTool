@@ -64,17 +64,17 @@ void FretboardComponent::refreshMarksForChord(NoteName root, ChordId chordId)
 void FretboardComponent::paint(juce::Graphics& g)
 {
 	auto area = getLocalBounds();
-	g.fillAll(juce::Colours::darkgrey);
+	g.fillAll(juce::Colours::black);
 
 	const int numStrings = 6;
 	const float stringSpacing = area.getHeight() / static_cast<float>(numStrings);
 	const float fretSpacing = area.getWidth() / static_cast<float>(numFrets + 1);
 
-	g.setColour(juce::Colours::saddlebrown);
+	g.setColour(juce::Colours::black);
 	g.fillRect(area);
 
 	// frets
-	g.setColour(juce::Colours::silver);
+	g.setColour(juce::Colour(0xff2c2c2c));
 	for (int f = 0; f <= numFrets; ++f)
 	{
 		int x = static_cast<int>(area.getX() + f * fretSpacing);
@@ -82,7 +82,7 @@ void FretboardComponent::paint(juce::Graphics& g)
 	}
 
 	// strings
-	g.setColour(juce::Colours::darkslategrey);
+	g.setColour(juce::Colour(0xff1e1e1e));
 	for (int s = 0; s < numStrings; ++s)
 	{
 		float y = area.getY() + (s + 0.5f) * stringSpacing;
@@ -90,7 +90,7 @@ void FretboardComponent::paint(juce::Graphics& g)
 	}
 
 	// fret markers (dots)
-	g.setColour(juce::Colours::lightgrey);
+	g.setColour(juce::Colour(0xff202020));
 	std::array<int, 9> markerFrets { 3, 5, 7, 9, 12, 15, 17, 19, 21 };
 	for (int f : markerFrets)
 	{

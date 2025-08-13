@@ -2,6 +2,7 @@
 
 #include <juce_gui_extra/juce_gui_extra.h>
 #include "MainComponent.h"
+#include "LookAndFeelDark.h"
 
 class GuitarTrainerApplication : public juce::JUCEApplication
 {
@@ -12,12 +13,14 @@ public:
 
 	void initialise(const juce::String&) override
 	{
+		juce::LookAndFeel::setDefaultLookAndFeel(&darkLookAndFeel);
 		mainWindow.reset(new MainWindow(getApplicationName()));
 	}
 
 	void shutdown() override
 	{
 		mainWindow = nullptr;
+		juce::LookAndFeel::setDefaultLookAndFeel(nullptr);
 	}
 
 	void systemRequestedQuit() override
@@ -31,7 +34,7 @@ public:
 	{
 	public:
 		MainWindow(juce::String name) : juce::DocumentWindow(name,
-			juce::Desktop::getInstance().getDefaultLookAndFeel().findColour(juce::ResizableWindow::backgroundColourId),
+			juce::Colours::black,
 			juce::DocumentWindow::allButtons)
 		{
 			setUsingNativeTitleBar(true);
@@ -48,4 +51,5 @@ public:
 
 private:
 	std::unique_ptr<MainWindow> mainWindow;
+	DarkLookAndFeel darkLookAndFeel;
 };

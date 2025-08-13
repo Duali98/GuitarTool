@@ -2,13 +2,26 @@
 #include "MusicTheory.h"
 
 namespace {
+	struct ControlsFretboardContainer : public juce::Component {
+		ScaleChordControls* controls { nullptr };
+		FretboardComponent* fretboard { nullptr };
+		void resized() override {
+			auto area = getLocalBounds().reduced(10);
+			int controlsH = 70;
+			if (controls) controls->setBounds(area.removeFromTop(controlsH));
+			if (fretboard) fretboard->setBounds(area);
+		}
+	};
+
 	std::unique_ptr<juce::Component> makeScalesPage(std::unique_ptr<FretboardComponent>& fretboard,
 		std::unique_ptr<ScaleChordControls>& controls)
 	{
-		auto container = std::make_unique<juce::Component>();
+		auto container = std::make_unique<ControlsFretboardContainer>();
 		fretboard = std::make_unique<FretboardComponent>();
 		controls = std::make_unique<ScaleChordControls>(ScaleChordControls::Mode::Scale);
 
+		container->controls = controls.get();
+		container->fretboard = fretboard.get();
 		container->addAndMakeVisible(*controls);
 		container->addAndMakeVisible(*fretboard);
 
@@ -18,13 +31,8 @@ namespace {
 				fretboardPtr->setHighlightedScale(sel.rootNote, sel.scaleId);
 		};
 
-		container->onResize = [controlsPtr = controls.get(), fretboardPtr = fretboard.get()](juce::Component& c)
-		{
-			auto area = c.getLocalBounds().reduced(10);
-			auto controlsH = 70;
-			controlsPtr->setBounds(area.removeFromTop(controlsH));
-			fretboardPtr->setBounds(area);
-		};
+		// Trigger initial highlight
+		controls->onSelectionChanged({ ScaleChordControls::Mode::Scale, NoteName::C, 0, 0 });
 
 		return container;
 	}
@@ -32,10 +40,12 @@ namespace {
 	std::unique_ptr<juce::Component> makeChordsPage(std::unique_ptr<FretboardComponent>& fretboard,
 		std::unique_ptr<ScaleChordControls>& controls)
 	{
-		auto container = std::make_unique<juce::Component>();
+		auto container = std::make_unique<ControlsFretboardContainer>();
 		fretboard = std::make_unique<FretboardComponent>();
 		controls = std::make_unique<ScaleChordControls>(ScaleChordControls::Mode::Chord);
 
+		container->controls = controls.get();
+		container->fretboard = fretboard.get();
 		container->addAndMakeVisible(*controls);
 		container->addAndMakeVisible(*fretboard);
 
@@ -45,13 +55,8 @@ namespace {
 				fretboardPtr->setHighlightedChord(sel.rootNote, sel.chordId);
 		};
 
-		container->onResize = [controlsPtr = controls.get(), fretboardPtr = fretboard.get()](juce::Component& c)
-		{
-			auto area = c.getLocalBounds().reduced(10);
-			auto controlsH = 70;
-			controlsPtr->setBounds(area.removeFromTop(controlsH));
-			fretboardPtr->setBounds(area);
-		};
+		// Trigger initial highlight
+		controls->onSelectionChanged({ ScaleChordControls::Mode::Chord, NoteName::C, 0, 0 });
 
 		return container;
 	}
@@ -60,6 +65,9 @@ namespace {
 MainComponent::MainComponent()
 {
 	addAndMakeVisible(tabs);
+	tabs.setColour(juce::TabbedComponent::backgroundColourId, juce::Colours::black);
+	tabs.getTabbedButtonBar().setColour(juce::TabbedButtonBar::tabOutlineColourId, juce::Colour(0xff2a2a2a));
+	tabs.getTabbedButtonBar().setColour(juce::TabbedButtonBar::frontTextColourId, juce::Colours::white);
 
 	scalesPage = makeScalesPage(scalesFretboard, scalesControls);
 	chordsPage = makeChordsPage(chordsFretboard, chordsControls);
